@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Parser - ATS Validator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="header-content">
+    <div>
+      <h1>🎓 Smart Resume Parser</h1>
+      <p>🚀 Campus Placement Validation System</p>
+    </div>
+    <button id="themeToggle" class="theme-toggle" title="Toggle Dark Mode">🌙</button>
+  </div>
+</header>
+
+<!-- PROGRESS BAR -->
+<div class="progress-container">
+  <div class="progress-bar" id="progressBar"></div>
+  <span class="progress-text" id="progressText">0%</span>
+</div>
+
+<div id="confetti"></div>
+
+<div class="container">
+
+<!-- WIZARD NAVIGATION -->
+<div class="wizard-nav">
+  <div class="wizard-step active" data-step="1">👤 Personal</div>
+  <div class="wizard-step" data-step="2">🎓 Academic</div>
+  <div class="wizard-step" data-step="3">💼 Professional</div>
+  <div class="wizard-step" data-step="4">📄 Resume</div>
+</div>
+
+<div class="form-container">
+  <!-- LEFT PANEL: FORM -->
+  <div class="form-panel">
+    <form id="resumeForm">
+
+  <!-- PERSONAL -->
+  <div class="card">
+    <h2>👤 Personal Details</h2>
+
+    <div class="input-group">
+      <label>👤 Full Name</label>
+      <input type="text" id="name" placeholder="👤 Enter your full name (e.g. Rahul Sharma)">
+      <small id="nameError"></small>
+    </div>
+
+    <div class="input-group">
+      <label>📧 Email</label>
+      <input type="text" id="email" placeholder="📧 example@gmail.com">
+      <small id="emailError"></small>
+    </div>
+
+    <div class="input-group">
+      <label>📱 Phone</label>
+      <input type="text" id="phone" placeholder="📱 10-digit number (starts with 6-9)">
+      <small id="phoneError"></small>
+    </div>
+  </div>
+
+  <!-- ACADEMIC -->
+  <div class="card">
+    <h2>🎓 Academic Details</h2>
+
+    <div class="input-group">
+      <label>📊 CGPA</label>
+      <input type="text" id="cgpa" placeholder="📊 Enter CGPA (e.g. 8.5)">
+      <small id="cgpaError"></small>
+    </div>
+
+    <div class="input-group">
+      <label>📅 Graduation Year</label>
+      <input type="text" id="year" placeholder="📅 e.g. 2025">
+      <small id="yearError"></small>
+    </div>
+  </div>
+
+  <!-- PROFESSIONAL -->
+  <div class="card">
+    <h2>💼 Professional Details</h2>
+
+    <div class="input-group">
+      <label>🛠 Skills</label>
+      <input type="text" id="skills" placeholder="🛠 Java, Python, SQL">
+      <small id="skillsError"></small>
+    </div>
+
+    <div class="input-group">
+      <label>🔗 LinkedIn</label>
+      <input type="text" id="linkedin" placeholder="🔗 https://linkedin.com/in/username">
+      <small id="linkedinError"></small>
+    </div>
+  </div>
+
+  <!-- RESUME TEXT -->
+  <div class="card">
+    <h2>📄 Resume Text / File Upload</h2>
+    <div class="drag-drop-area" id="dragDropArea">
+      <p>📤 Drag & drop your resume here</p>
+      <p style="font-size: 12px; color: #999;">or paste text below</p>
+      <input type="file" id="fileInput" accept=".txt,.pdf,.doc,.docx" style="display:none;">
+    </div>
+    <textarea id="resumeText" placeholder="📄 Paste your resume here or upload a file..."></textarea>
+  </div>
+
+  <button type="submit" class="btn">🚀 Validate & Extract</button>
+
+    </form>
+
+    <!-- WIZARD BUTTONS -->
+    <div class="wizard-buttons">
+      <button class="btn-secondary" id="prevBtn" style="display:none;">← Previous</button>
+      <button class="btn-secondary" id="nextBtn">Next →</button>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: LIVE PREVIEW -->
+  <div class="preview-panel">
+    <h2>📋 Live Preview</h2>
+    <div class="preview-content" id="livePreview">
+      <div class="preview-item">
+        <span class="preview-label">Name:</span>
+        <span class="preview-value" id="previewName">-</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">Email:</span>
+        <span class="preview-value" id="previewEmail">-</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">Phone:</span>
+        <span class="preview-value" id="previewPhone">-</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">CGPA:</span>
+        <span class="preview-value" id="previewCGPA">-</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">Year:</span>
+        <span class="preview-value" id="previewYear">-</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">Skills:</span>
+        <div class="preview-value" id="previewSkills">-</div>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">LinkedIn:</span>
+        <span class="preview-value" id="previewLinkedIn">-</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ATS SCORE SECTION -->
+<div class="card ats-section" id="atsSection" style="display:none;">
+  <h2>📊 ATS Score & Analysis</h2>
+  <div class="score-circle">
+    <svg viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="45" class="score-ring"/>
+      <circle cx="50" cy="50" r="45" class="score-ring-fill" id="scoreRing"/>
+    </svg>
+    <div class="score-text" id="scoreText">0%</div>
+  </div>
+  <div class="ats-details">
+    <p id="atsMessage"></p>
+    <div id="atsIssues"></div>
+  </div>
+</div>
+
+<!-- ACHIEVEMENTS SECTION -->
+<div class="card achievements-section" id="achievementsSection" style="display:none;">
+  <h2>🏆 Achievements</h2>
+  <div class="achievements-grid" id="achievementsGrid"></div>
+</div>
+
+<!-- CHARTS SECTION -->
+<div class="card charts-section" id="chartsSection" style="display:none;">
+  <h2>📊 Analytics</h2>
+  <div class="charts-container">
+    <div class="chart-item">
+      <h3>Skills Distribution</h3>
+      <canvas id="skillsChart"></canvas>
+    </div>
+    <div class="chart-item">
+      <h3>ATS Score Breakdown</h3>
+      <svg id="radarChart" viewBox="0 0 200 200"></svg>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT SECTION -->
+<div class="card export-section" id="exportSection" style="display:none;">
+  <h2>💾 Export Options</h2>
+  <div class="export-buttons">
+    <button class="btn-secondary" id="exportJSON">📥 Download JSON</button>
+    <button class="btn-secondary" id="copyClipboard">📋 Copy to Clipboard</button>
+  </div>
+</div>
+
+<!-- OUTPUT -->
+<div class="card output">
+  <h2>📊 Extracted Data</h2>
+  <div id="output">Your parsed data will appear here...</div>
+</div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
